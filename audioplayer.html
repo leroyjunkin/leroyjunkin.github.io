@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audio Player</title>
+</head>
+<body>
+
+<h1>Audio Player</h1>
+
+<p>Drag and drop audio files here, or choose them:</p>
+<input type="file" id="files" accept="audio/*" multiple>
+
+<p><audio id="player" controls></audio></p>
+<p id="now"></p>
+
+<script>
+const player = document.getElementById('player');
+const input  = document.getElementById('files');
+const now    = document.getElementById('now');
+
+let queue = [];
+let currentUrl = null;
+
+function play(file) {
+  if (currentUrl) URL.revokeObjectURL(currentUrl);
+  currentUrl = URL.createObjectURL(file);
+  player.src = currentUrl;
+  now.textContent = 'Now playing: ' + file.name;
+  player.play();
+}
+
+function add(list) {
+  if (!list || !list.length) return;
+  queue = Array.from(list);
+  play(queue.shift());
+}
+
+input.addEventListener('change', e => add(e.target.files));
+
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => {
+  e.preventDefault();
+  add(e.dataTransfer.files);
+});
+
+player.addEventListener('ended', () => {
+  if (queue.length) play(queue.shift());
+  else now.textContent = '';
+});
+</script>
+
+</body>
+</html>
