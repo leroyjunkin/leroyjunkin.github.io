@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>funny</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+      background-image: linear-gradient(
+        rgba(255, 255, 255, 0.03) 50%, 
+        rgba(0, 0, 0, 0.25) 50%
+      );
+      background-size: 100% 4px;
+    }
+
+    .main-title {
+      font-size: clamp(24px, 4.5vw, 56px);
+      font-weight: bold;
+      line-height: 1.25;
+      text-align: left;
+      max-width: 80%;
+      color: #f0f4ff;
+      text-shadow: 0 0 8px rgba(180, 210, 255, 0.65);
+      letter-spacing: 0.5px;
+    }
+
+    .ticker-container {
+      position: absolute;
+      bottom: 8%;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .ticker-text {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: clamp(20px, 3.8vw, 48px);
+      color: #c874a8;
+      text-shadow: 0 0 6px rgba(200, 116, 168, 0.5);
+      animation: marquee 14s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    #audio-control {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.5);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-family: sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s, opacity 0.2s;
+      opacity: 0.7;
+    }
+    #audio-control:hover {
+      background: rgba(0, 0, 0, 0.8);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-title">
+    Nothing<br>
+    Nothing
+  </div>
+
+  <div class="ticker-container">
+    <div class="ticker-text">
+      You'll Never Know &nbsp;&bull;&nbsp; You'll Never Know
+    </div>
+  </div>
+
+  <div id="yt-player" style="display: none;"></div>
+
+  <button id="audio-control" title="sound lol">enable sound?</button>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  
+  <script>
+    let player;
+    let isPlaying = false;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('yt-player', {
+        height: '0',
+        width: '0',
+        videoId: 'R_Kl1uqJtrA',
+        playerVars: {
+          autoplay: 1,
+          loop: 1,
+          playlist: 'R_Kl1uqJtrA',
+          mute: 1,
+          controls: 0,
+          disablekb: 1
+        },
+        events: {
+          onReady: function(event) {
+            event.target.playVideo();
+          }
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const btn = document.getElementById('audio-control');
+      if (!btn) return;
+
+      function toggleAudio() {
+        if (!player || typeof player.unMute !== 'function') return;
+
+        if (player.isMuted()) {
+          player.unMute();
+          player.setVolume(100);
+          btn.textContent = 'Sound';
+          isPlaying = true;
+        } else {
+          player.mute();
+          btn.textContent = 'No sound';
+          isPlaying = false;
+        }
+      }
+
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        toggleAudio();
+      });
+
+      document.addEventListener('click', function() {
+        if (!isPlaying && player && typeof player.isMuted === 'function' && player.isMuted()) {
+          toggleAudio();
+        }
+      }, { once: true });
+    });
+  </script>
+</body>
+</html>
